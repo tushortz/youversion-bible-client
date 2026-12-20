@@ -74,6 +74,8 @@ Thumbs.db
 # Bandit security linter
 .bandit
 
+htmlcov/
+
 *.lock
 _main.py
 bandit-report.json
