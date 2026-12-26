@@ -63,10 +63,10 @@ client.create_highlight(3034, "JHN.3.16", "44aa44")
 [`examples/sign_in.py`](examples/sign_in.py) runs the full flow, caches the
 token, and refreshes it on later runs — no browser after the first time.
 
-Register a callback URL on your app first. The example defaults to
-`http://localhost:8000/callback`, so add that in the portal (or set
-`YOUVERSION_REDIRECT_URI` to one you've already registered). Your own app uses
-its own redirect URI — a domain, or a custom scheme like `yourapp://callback`.
+> **Register a callback URL on your app first. The example defaults to**
+> `http://localhost:8000/callback`**, so add that in the portal (or set**
+> `YOUVERSION_REDIRECT_URI` **to one you've already registered). Your own app uses
+> its own redirect URI — a domain, or a custom scheme like** `yourapp://callback`**.**
 
 ## Coverage
 
