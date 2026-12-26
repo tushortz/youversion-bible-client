@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-20
+
+Rewritten for the official [YouVersion Platform API](https://developers.youversion.com/overview). Not compatible with 0.x.
+
+### Added
+
+- `Client` covering the Platform API, named after the TypeScript SDK (`@youversion/platform-core`): Bibles, passages, verse of the day, languages, search, images, videos, audio Bibles, organizations, fonts, licenses, apps, highlights, notes and data exchange
+- `youversion.auth`: Sign in with YouVersion (OAuth PKCE), token exchange and refresh, ID token claims
+- `parse_usfm_reference` and `get_adjacent_chapter` helpers
+- `Client.paginate` to walk `next_page_token` pages
+- `examples/sign_in.py`
+
+### Changed
+
+- Authenticates with an app key (`YOUVERSION_APP_KEY`) instead of a username and password
+- One `youversion <method>` CLI command replaces the per-endpoint scripts
+- No runtime dependencies (httpx, pydantic, pyjwt and python-dotenv removed)
+
+### Removed
+
+- Async client, pydantic models and the private API endpoints (moments, plans, events, friends, themes, bookmarks, badges, devices)
+- `DOCS.md` and `note_to_markdown.py`
+
 ## [0.4.0] - 2026-06-26
 
 ### Added

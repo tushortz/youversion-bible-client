@@ -1,174 +1,73 @@
-Authentication
-==============
+Sign in with YouVersion
+=======================
 
-The YouVersion Bible Client uses OAuth2 authentication to securely access the YouVersion API.
+Highlights, notes and permissions belong to a user, so they need the user's
+access token. Get one with the OAuth authorization code flow with PKCE. The
+``youversion.auth`` module does each step.
 
-How Authentication Works
--------------------------
+Register your callback URL (e.g. ``http://localhost:8000/callback``) for your
+app at https://platform.youversion.com first.
 
-1. **OAuth2 Token Request**: The client sends credentials to YouVersion's OAuth2 endpoint
-2. **Token Response**: YouVersion returns an access token (JWT)
-3. **Token Decoding**: The client decodes the JWT to extract user information
-4. **Authenticated Requests**: All subsequent requests include the Bearer token
-
-Authentication Flow
---------------------
+The flow
+--------
 
 .. code-block:: python
 
-   from youversion.clients import AsyncClient
+   from youversion import Client, auth
 
-   async with AsyncClient() as client:
-       # Authentication happens automatically on first API call
-       # The client:
-       # 1. Gets OAuth2 token
-       # 2. Decodes JWT to extract user_id
-       # 3. Stores token for subsequent requests
+   sign_in = auth.authorize(
+       APP_KEY,
+       REDIRECT_URI,
+       scopes=["profile", "email", "read_notes", "write_notes"],
+       permissions=["highlights"],
+   )
+   # 1. Send the user's browser to sign_in.url.
+   #    Keep sign_in.code_verifier, state and nonce for later.
 
-       votd = await client.verse_of_the_day()
-       # Token is automatically included in request headers
+   # 2. YouVersion redirects to REDIRECT_URI?state=...&granted_permissions=...
+   #    Check state, then send the browser to:
+   auth.callback_url(state)
 
-Token Management
-----------------
+   # 3. YouVersion redirects to REDIRECT_URI?code=...&state=...
+   tokens = auth.exchange_code(APP_KEY, code, sign_in.code_verifier, REDIRECT_URI)
 
-The client automatically manages authentication tokens:
+   user = auth.user_info(tokens["id_token"], sign_in.nonce)  # yvp_id, name, email
+   client = Client(APP_KEY, access_token=tokens["access_token"])
 
-* **Automatic Authentication**: Tokens are obtained on first API call
-* **Token Caching**: Tokens are cached for the client instance lifetime
-* **Automatic Refresh**: Tokens are refreshed as needed
-* **Cleanup**: Tokens are cleared when client is closed
+`examples/sign_in.py
+<https://github.com/tushortz/youversion-bible-client/blob/main/examples/sign_in.py>`_
+runs the whole flow with a local server.
 
-Accessing User Information
----------------------------
+Scopes and permissions
+----------------------
 
-After authentication, you can access user information:
+========================  ==============================================
+``openid``                Always added. Gives you the ID token
+``profile``, ``email``    Name, picture and email in the ID token
+``read_notes``            ``get_notes``, ``get_note``
+``write_notes``           ``create_note``, ``update_note``, ``delete_note``
+``highlights``            A permission, not a scope. Pass it in ``permissions``
+========================  ==============================================
 
-.. code-block:: python
-
-   from youversion.clients import SyncClient
-
-   with SyncClient() as client:
-       # Get username
-       username = client.username
-       print(f"Authenticated as: {username}")
-
-       # Get user ID (available after first API call)
-       # Make any API call first
-       client.verse_of_the_day()
-       user_id = client.user_id
-       print(f"User ID: {user_id}")
-
-Authentication Errors
----------------------
-
-Common authentication errors and solutions:
-
-ValueError: Missing Credentials
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Error:**
-.. code-block:: text
-
-   ValueError: Username and password must be provided either as arguments
-   or as YOUVERSION_USERNAME and YOUVERSION_PASSWORD environment variables
-
-**Solution:**
-Provide credentials via environment variables, `.env` file, or constructor arguments.
-
-HTTP 401: Unauthorized
-~~~~~~~~~~~~~~~~~~~~~~
-
-**Error:**
-.. code-block:: text
-
-   httpx.HTTPStatusError: 401 Unauthorized
-
-**Solution:**
-Check that your credentials are correct:
+To ask an already signed-in user for more permissions, use data exchange:
 
 .. code-block:: python
 
-   from youversion.clients import SyncClient
+   token = client.create_data_exchange_token(["highlights"])["token"]
+   url = client.data_exchange_url(token)  # open it in the user's browser
 
-   try:
-       with SyncClient() as client:
-           client.verse_of_the_day()
-   except httpx.HTTPStatusError as e:
-       if e.response.status_code == 401:
-           print("Invalid credentials. Please check your username and password.")
+Refreshing tokens
+-----------------
 
-HTTP 403: Forbidden
-~~~~~~~~~~~~~~~~~~~
-
-**Error:**
-.. code-block:: text
-
-   httpx.HTTPStatusError: 403 Forbidden
-
-**Solution:**
-Your account may not have access to the requested resource. Check your account permissions.
-
-Token Expiration
-----------------
-
-Access tokens may expire. The client handles this automatically:
+Access tokens expire after ``expires_in`` seconds. Refresh tokens are
+single-use, so store the new one each time.
 
 .. code-block:: python
 
-   from youversion.clients import AsyncClient
-   import asyncio
+   tokens = auth.refresh_tokens(APP_KEY, tokens["refresh_token"])
+   client.access_token = tokens["access_token"]
 
-   async def long_running_task():
-       async with AsyncClient() as client:
-           # Token obtained here
-           votd1 = await client.verse_of_the_day()
-
-           # Wait a long time...
-           await asyncio.sleep(3600)  # 1 hour
-
-           # If token expired, client will re-authenticate automatically
-           votd2 = await client.verse_of_the_day()
-
-   asyncio.run(long_running_task())
-
-Best Practices
---------------
-
-1. **Reuse Client Instances**: Create one client and reuse it for multiple requests
-2. **Use Context Managers**: Always use ``async with`` or ``with`` for automatic cleanup
-3. **Handle Errors Gracefully**: Catch and handle authentication errors appropriately
-4. **Don't Share Tokens**: Each client instance manages its own tokens
-5. **Secure Credentials**: Never log or expose credentials in error messages
-
-Example: Secure Authentication
--------------------------------
-
-.. code-block:: python
-
-   import os
-   from youversion.clients import AsyncClient
-   import httpx
-
-   async def secure_authenticate():
-       # Get credentials from secure source
-       username = os.getenv("YOUVERSION_USERNAME")
-       password = os.getenv("YOUVERSION_PASSWORD")
-
-       if not username or not password:
-           raise ValueError("Credentials not found in environment")
-
-       try:
-           async with AsyncClient(username=username, password=password) as client:
-               # Verify authentication works
-               votd = await client.verse_of_the_day()
-               print(f"Authenticated successfully as: {client.username}")
-               return client
-       except httpx.HTTPStatusError as e:
-           if e.response.status_code == 401:
-               raise ValueError("Invalid credentials")
-           raise
-
-   # Usage
-   import asyncio
-   client = asyncio.run(secure_authenticate())
-
+Use ``yvp_id`` from ``user_info`` as the user's stable id. ``user_info`` doesn't
+check the token signature, which is fine for a token you just got from
+``exchange_code``. Verify tokens from anywhere else against
+https://api.youversion.com/.well-known/jwks.json.

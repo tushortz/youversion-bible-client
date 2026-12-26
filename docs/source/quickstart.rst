@@ -1,194 +1,114 @@
-Quick Start Guide
-=================
+Quick start
+===========
 
-This guide will help you get started with the YouVersion Bible Client in just a few minutes.
-
-Prerequisites
--------------
-
-Before you begin, make sure you have:
-
-1. Python 3.9 or higher installed
-2. YouVersion account credentials
-3. The package installed (see :doc:`installation`)
-
-Setting Up Credentials
-----------------------
-
-Create a ``.env`` file in your project root:
+Install
+-------
 
 .. code-block:: bash
 
-   YOUVERSION_USERNAME=your_username
-   YOUVERSION_PASSWORD=your_password
+   pip install youversion-bible-client
 
-Or set environment variables:
+App key
+-------
+
+Create an app at https://platform.youversion.com, accept the license for each
+Bible you want, and copy the app key. Pass it to ``Client("...")`` or set:
 
 .. code-block:: bash
 
-   export YOUVERSION_USERNAME="your_username"
-   export YOUVERSION_PASSWORD="your_password"
+   export YOUVERSION_APP_KEY=your_app_key
 
-Your First Script
+Reading the Bible
 -----------------
 
-Create a file named ``example.py``:
+.. code-block:: python
 
-Asynchronous Example
-~~~~~~~~~~~~~~~~~~~~
+   from youversion import Client
+
+   client = Client()
+
+   bibles = client.get_versions("en")          # Bibles your app can use
+   bible = client.get_version(3034)            # metadata and copyright
+   index = client.get_index(3034)              # every book, chapter and verse
+   text = client.get_passage(3034, "JHN.3.16-18")
+   html = client.get_passage(3034, "JHN.3", format="html", include_headings=True)
+
+Passage ids use USFM: ``BOOK.chapter.verse``, e.g. ``JHN.3.16``, a range in one
+chapter ``JHN.3.16-18``, a chapter ``JHN.3`` or an intro ``GEN.INTRO``. Ranges
+can't cross chapters. Always show the Bible's ``copyright`` with its text.
+
+Verse of the day
+----------------
 
 .. code-block:: python
 
-   import asyncio
-   from youversion.clients import AsyncClient
+   votd = client.get_votd()          # today; or get_votd(25) for day 25
+   if votd["image_id"]:
+       image = client.get_image(votd["image_id"], size="card")
 
-   async def main():
-       async with AsyncClient() as client:
-           # Get verse of the day
-           votd = await client.verse_of_the_day()
-           print(f"Verse of the Day (Day {votd.day})")
-           print(f"Reference: {votd.usfm}")
-
-           # Get highlights
-           highlights = await client.highlights(page=1)
-           print(f"Found {len(highlights)} highlights")
-
-           # Get notes
-           notes = await client.notes(page=1)
-           print(f"Found {len(notes)} notes")
-
-   if __name__ == "__main__":
-       asyncio.run(main())
-
-Synchronous Example
-~~~~~~~~~~~~~~~~~~~
+Search
+------
 
 .. code-block:: python
 
-   from youversion.clients import SyncClient
+   client.search_verses("love", 3034)             # verse references
+   client.search_topics("hope", "en")
+   client.search_unified("peace", 3034, "en", fields=["verses", "images"])
+   client.get_trending_queries(["en-US", "en"])
 
-   with SyncClient() as client:
-       # Get verse of the day
-       votd = client.verse_of_the_day()
-       print(f"Verse of the Day (Day {votd.day})")
-       print(f"Reference: {votd.usfm}")
+Search returns references only. Fetch the text with ``get_passage``. The API
+stops paging search results after 99 pages.
 
-       highlights = client.highlights(page=1)
-       print(f"Found {len(highlights)} highlights")
-
-       notes = client.notes(page=1)
-       print(f"Found {len(notes)} notes")
-
-Run Your Script
----------------
-
-.. code-block:: bash
-
-   python example.py
-
-Common Operations
------------------
-
-Getting Moments
-~~~~~~~~~~~~~~~
-
-Moments are user-generated content including highlights, notes, bookmarks, images, and badges.
+Audio, images, videos
+---------------------
 
 .. code-block:: python
 
-   from youversion.clients import SyncClient
+   audio = client.get_audio_bibles(bible_id=3034)["data"][0]
+   chapter = client.get_audio_chapter(audio["id"], "JHN", 3)
+   chapter["playback_sources"], chapter["timings"]
 
-   with SyncClient() as client:
-       # Get all moments
-       moments = client.moments(page=1)
+   client.get_images(passage_id="JHN.3.16", language_ranges="en")
+   client.get_videos(language_ranges="en", page_size=10)
 
-       # Get specific types
-       highlights = client.highlights(page=1)
-       notes = client.notes(page=1)
-       bookmarks = client.bookmarks(page=1)
-       images = client.my_images(page=1)
-       badges = client.badges(page=1)
+Optional parameters and paging
+------------------------------
 
-       # Access moment properties
-       for moment in moments:
-           print(f"ID: {moment.id}")
-           print(f"Title: {moment.moment_title}")
-           print(f"Kind: {moment.kind_id}")
+Required values are positional. Optional query parameters are keyword
+arguments named as in the API reference. Lists such as ``fields`` and
+``language_ranges`` are sent as ``fields[]`` for you.
 
-Searching the Bible
-~~~~~~~~~~~~~~~~~~~
+List endpoints return ``next_page_token``. ``Client.paginate`` follows it:
 
 .. code-block:: python
 
-   from youversion.clients import SyncClient
+   for bible in client.paginate(client.get_versions, "*", fields=["id"]):
+       print(bible["id"])
 
-   with SyncClient() as client:
-       # Search Bible text
-       results = client.search_bible("love", version_id=1)
+Some list endpoints return ``None`` when there's nothing to show (HTTP 204).
 
-       # Get Bible chapter
-       chapter = client.get_bible_chapter("GEN.1", version_id=1)
-
-       # Get Bible versions
-       versions = client.get_bible_versions("eng", "all")
-
-Working with Reading Plans
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+Helpers
+-------
 
 .. code-block:: python
 
-   from youversion.clients import SyncClient
+   from youversion import parse_usfm_reference, get_adjacent_chapter
 
-   with SyncClient() as client:
-       # Get plan progress
-       progress = client.plan_progress(page=1)
+   parse_usfm_reference("JHN.3.16-18")
+   # UsfmReference(book='JHN', chapter='3', verses=[16, 17, 18])
 
-       # Get plan subscriptions
-       subscriptions = client.plan_subscriptions(page=1)
+   books = client.get_index(3034)["books"]
+   get_adjacent_chapter(books, "MAL", "4", "next")   # ('MAT', '1')
 
-       # Get completed plans
-       completions = client.plan_completions(page=1)
+Errors
+------
 
-       # Search plans
-       plans = client.search_plans("daily", language_tag="en")
+Any non-2xx response raises :class:`youversion.YouVersionError` with
+``status``, ``message`` and ``retry_after`` (set on HTTP 429).
 
-Creating Moments
-~~~~~~~~~~~~~~~~
-
-.. code-block:: python
-
-   from youversion.clients import SyncClient
-   from youversion.models.moments import CreateMoment, ReferenceCreate
-   from youversion.enums import MomentKinds, StatusEnum
-
-   with SyncClient() as client:
-       # Create a note
-       moment_data = CreateMoment(
-           kind=MomentKinds.NOTE,
-           content="This is my study note",
-           title="My Note",
-           references=[
-               ReferenceCreate(
-                   version_id=1,
-                   human="John 3:16",
-                   usfm=["JHN.3.16"]
-               )
-           ],
-           status=StatusEnum.PRIVATE,
-           body="This is my study note",
-           color="ff0000",
-           labels=["study"],
-           language_tag="en"
-       )
-
-       result = client.create_moment(moment_data)
-       print(f"Created moment: {result}")
-
-Next Steps
-----------
-
-* Read the :doc:`api` reference for all available methods
-* Check out :doc:`examples` for more complex use cases
-* Learn about :doc:`authentication` and security best practices
-* Explore the :doc:`cli` for command-line usage
-
+=====  =====================================================
+401    Missing or unknown app key
+403    Bible not licensed to your app, or permission not granted
+404    Unknown id or passage
+429    Rate limited. Wait ``retry_after`` seconds
+=====  =====================================================

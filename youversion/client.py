@@ -48,7 +48,9 @@ def _encode(params: dict[str, Any]) -> str:
             values = [value] if isinstance(value, (str, int)) else value
             pairs += [(f"{key}[]", v) for v in values]
         else:
-            pairs.append((key, str(value).lower() if isinstance(value, bool) else value))
+            pairs.append(
+                (key, str(value).lower() if isinstance(value, bool) else value)
+            )
     return urllib.parse.urlencode(pairs)
 
 
@@ -78,7 +80,10 @@ def request(
             )
         except ValueError:
             message = raw or err.reason
-        raise YouVersionError(err.code, message, err.headers.get("Retry-After")) from None
+        message = str(message).strip()
+        raise YouVersionError(
+            err.code, message, err.headers.get("Retry-After")
+        ) from None
     if not body:
         return None
     return json.loads(body) if "json" in content_type else body
@@ -295,9 +300,7 @@ class Client:
         return self._get(f"/v1/organizations/{organization_id}/playlists", **params)
 
     def get_playlist(self, organization_id: str, playlist_id: int) -> dict:
-        return self._get(
-            f"/v1/organizations/{organization_id}/playlists/{playlist_id}"
-        )
+        return self._get(f"/v1/organizations/{organization_id}/playlists/{playlist_id}")
 
     def get_videos(self, **params) -> dict | None:
         """Params: organization_ids, playlist_ids, language_ranges, runtime_ranges, page_size, page_token."""
@@ -335,9 +338,7 @@ class Client:
         return self._get(f"/v1/audio-bibles/{audio_bible_id}/books/{book_id}")
 
     def get_audio_chapters(self, audio_bible_id: str, book_id: str) -> dict:
-        return self._get(
-            f"/v1/audio-bibles/{audio_bible_id}/books/{book_id}/chapters"
-        )
+        return self._get(f"/v1/audio-bibles/{audio_bible_id}/books/{book_id}/chapters")
 
     def get_audio_chapter(
         self, audio_bible_id: str, book_id: str, chapter: int | str
