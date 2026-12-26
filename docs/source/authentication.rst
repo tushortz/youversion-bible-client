@@ -36,7 +36,9 @@ The flow
 
 `examples/sign_in.py
 <https://github.com/tushortz/youversion-bible-client/blob/main/examples/sign_in.py>`_
-runs the whole flow with a local server.
+runs the whole flow with no local server: open the printed URLs in any browser,
+approve, and paste the code back. It caches the token and refreshes it on later
+runs.
 
 Scopes and permissions
 ----------------------
