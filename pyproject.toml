@@ -48,6 +48,8 @@ exclude = [
   "/tests",
   "/examples",
   "/results",
+  "/.claude",
+  "/.github",
 ]
 
 [tool.hatch.build.targets.wheel]
