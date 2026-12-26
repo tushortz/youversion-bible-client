@@ -65,8 +65,10 @@ token, and refreshes it on later runs — no browser after the first time.
 
 > **Register a callback URL on your app first. The example defaults to**
 > `http://localhost:8000/callback`**, so add that in the portal (or set**
-> `YOUVERSION_REDIRECT_URI` **to one you've already registered). Your own app uses
-> its own redirect URI — a domain, or a custom scheme like** `yourapp://callback`**.**
+> `YOUVERSION_REDIRECT_URI` **to one you've already registered). Your own app uses**
+> **its own redirect URI — a domain, or a custom scheme like** `yourapp://callback`**.**
+>
+> **NOTE: Youversion increased your hourly limit when you publish your app/make it live**
 
 ## Coverage
 

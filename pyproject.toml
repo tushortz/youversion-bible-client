@@ -1,6 +1,6 @@
 [project]
 name = "youversion-bible-client"
-version = "1.0.0"
+version = "1.0.1"
 description = "Python client and CLI for the official YouVersion Platform API"
 authors = [
     {name = "Taiwo Kareem", email = "taiwo.kareem36@gmail.com"}

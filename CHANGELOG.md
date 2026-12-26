@@ -1,173 +1,132 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+All notable changes to this project are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-12-20
-
-Rewritten for the official [YouVersion Platform API](https://developers.youversion.com/overview). Not compatible with 0.x.
-
-### Added
-
-- `Client` covering the Platform API, named after the TypeScript SDK (`@youversion/platform-core`): Bibles, passages, verse of the day, languages, search, images, videos, audio Bibles, organizations, fonts, licenses, apps, highlights, notes and data exchange
-- `youversion.auth`: Sign in with YouVersion (OAuth PKCE), token exchange and refresh, ID token claims
-- `parse_usfm_reference` and `get_adjacent_chapter` helpers
-- `Client.paginate` to walk `next_page_token` pages
-- `examples/sign_in.py`
+## [1.0.1] - 2026-12-26
 
 ### Changed
 
-- Authenticates with an app key (`YOUVERSION_APP_KEY`) instead of a username and password
-- One `youversion <method>` CLI command replaces the per-endpoint scripts
-- No runtime dependencies (httpx, pydantic, pyjwt and python-dotenv removed)
+- Simplified the sign-in example to a single script with no local server: approve in a browser, paste the code back, and the token is cached and refreshed on later runs.
+- Shortened the README and updated the documentation.
+
+## [1.0.0] - 2026-12-20
+
+Rewritten for the official [YouVersion Platform API](https://developers.youversion.com/overview). Not backward compatible with 0.x.
+
+### Added
+
+- `Client` covering the Platform API, with method names matching the official TypeScript SDK (`@youversion/platform-core`): Bibles, passages, verse of the day, languages, search, images, videos, audio Bibles, organizations, fonts, licenses, apps, highlights, notes, and data exchange.
+- `youversion.auth` for Sign in with YouVersion (OAuth with PKCE), token exchange and refresh, and ID token claims.
+- `parse_usfm_reference` and `get_adjacent_chapter` helpers.
+- `Client.paginate` to iterate over paginated endpoints.
+- `examples/sign_in.py`.
+
+### Changed
+
+- Authentication now uses an app key (`YOUVERSION_APP_KEY`) instead of a username and password.
+- A single `youversion <method>` CLI command replaces the per-endpoint scripts.
 
 ### Removed
 
-- Async client, pydantic models and the private API endpoints (moments, plans, events, friends, themes, bookmarks, badges, devices)
-- `DOCS.md` and `note_to_markdown.py`
+- Runtime dependencies: httpx, pydantic, pyjwt, and python-dotenv.
+- Asynchronous client, Pydantic models, and the private API endpoints (moments, plans, events, friends, themes, bookmarks, badges, devices).
+- `DOCS.md` and `note_to_markdown.py`.
 
 ## [0.4.0] - 2026-06-26
 
 ### Added
 
-- **Social APIs**: Friends, friendships, notifications, and share/invite endpoints
-- **Moments extras**: Comments, likes, moment colours/labels, client-side moments
-- **Events and devices**: Saved events, event search, device registration
-- **Themes, images, videos**: Theme catalog, verse images, video listing
-- **Integration tests**: Live API test suite with per-call JSON recording under `results/integration/`
-- **Endpoint tests**: Unit tests for HTTP client methods (`tests/test_http_client_endpoints.py`)
-- **OpenAPI catalog**: `swagger.yaml` generated from the YouVersion Android app
+- Social endpoints: friends, friendships, notifications, and share/invite.
+- Moments extras: comments, likes, moment colours and labels, and client-side moments.
+- Events and devices: saved events, event search, and device registration.
+- Theme catalogue, verse images, and video listing.
+- Integration test suite that records each request and response under `results/integration/`.
+- Unit tests for the HTTP client methods (`tests/test_http_client_endpoints.py`).
+- `swagger.yaml` OpenAPI catalogue.
 
 ### Changed
 
-- **Public endpoints**: `get_bible_chapter`, `get_audio_chapter`, `get_moments_configuration`, and `get_moments_votd` now use an unauthenticated HTTP client (Bearer tokens caused `authorization.not_allowed`)
-- **Locale defaults**: `get_themes` and `get_friend_suggestions` default to ISO 639-1 `language_tag="en"`
-- **Documentation**: Rewrote `README.md`, `DOCS.md`, Sphinx docs, and `examples/` — shorter, no retired APIs, sample responses from integration tests
-- **Package management**: Migrated from Poetry to uv (`uv sync`, `uv.lock`, hatchling build backend)
+- `get_bible_chapter`, `get_audio_chapter`, `get_moments_configuration`, and `get_moments_votd` use an unauthenticated HTTP client (Bearer tokens caused `authorization.not_allowed`).
+- `get_themes` and `get_friend_suggestions` default to ISO 639-1 `language_tag="en"`.
+- Rewrote the README, Sphinx docs, and examples.
+- Migrated the build from Poetry to uv with the hatchling backend.
 
 ### Removed
 
-- **Retired endpoints** (410/404 on live API): `search_suggest`, `get_badge_items`, `search_moments`, `get_localization_items` and their CLI commands
-- User badges remain available via `badges()` on the moments feed
+- Retired endpoints that return 410/404 on the live API: `search_suggest`, `get_badge_items`, `search_moments`, `get_localization_items`, and their CLI commands.
 
 ### Fixed
 
-- `delete_saved_event` and `register_device` request bodies
-- `verse_of_the_day` now requires authentication
-- Bible version lookup: `default_versions[].id` is a language id, not a Bible version id — use `get_bible_versions("eng")` or a known version id such as `1`
+- `delete_saved_event` and `register_device` request bodies.
+- `verse_of_the_day` now requires authentication.
+- Bible version lookup: `default_versions[].id` is a language id, not a Bible version id.
 
 ## [0.3.0] - 2025-10-11
 
 ### Added
-- **Comprehensive Documentation**: Complete Sphinx-based documentation with reStructuredText
-- **API Reference**: Auto-generated API documentation from docstrings
-- **Usage Examples**: Extensive examples covering sync/async patterns, error handling, and advanced usage
-- **Documentation Build System**: Sphinx configuration with autodoc, napoleon, and viewcode extensions
-- **Documentation Structure**: Organized documentation with separate sections for clients, models, CLI, and examples
-- **Cross-References**: Proper cross-referencing between documentation sections
-- **Code Examples**: Syntax-highlighted code blocks throughout documentation
-- **Build Instructions**: Clear instructions for building and viewing documentation
+
+- Sphinx documentation written in reStructuredText.
+- API reference generated from docstrings.
+- Examples covering sync and async usage, error handling, and advanced patterns.
+- Sphinx build configuration with the autodoc, napoleon, and viewcode extensions.
 
 ### Changed
-- **Documentation Format**: Migrated from Markdown to reStructuredText for better Sphinx integration
-- **Version Management**: Updated version to 0.3.0 across documentation and configuration files
-- **Documentation Organization**: Restructured documentation with clear sections and navigation
-- **API Documentation**: Enhanced API reference with detailed method signatures and examples
+
+- Migrated the documentation from Markdown to reStructuredText.
+- Reorganized the documentation into clear sections with navigation.
 
 ### Fixed
-- **Documentation Consistency**: Aligned documentation with current codebase state
-- **Missing Documentation**: Added comprehensive coverage for all public APIs
-- **Example Accuracy**: Updated all examples to reflect current API usage
+
+- Aligned the documentation with the current codebase.
+- Added coverage for all public APIs.
+- Updated examples to match current API usage.
 
 ## [0.2.1] - 2025-10-10
 
-### ⚠️ Breaking Changes
-- **API Status**: YouVersion has made their API private, affecting some client functionality
-- **Authentication**: Some endpoints may now require additional authentication
-- **Accessibility**: Certain API calls may return authentication errors or be unavailable
+YouVersion made their API private, so some endpoints now require additional authentication and some calls may return authentication errors or be unavailable.
 
 ### Added
-- **Comprehensive Unit Test Suite**: Complete test coverage with mocked I/O operations
-- **Test Structure**: Organized tests by component (`test_config.py`, `test_models.py`, etc.)
-- **Test Runner**: Added `run_tests.py` for easy test execution
-- **Pytest Configuration**: Added `pytest.ini` with async support and coverage reporting
-- **Dual Client Support**: Both `AsyncClient` and `SyncClient` implementations
-- **Event Loop Management**: Proper async context handling in sync wrapper
-- **Poetry Script Integration**: All CLI commands available via `poetry run <command>`
-- **OAuth2 Implementation**: Secure token-based authentication
-- **Environment Variables**: Support for `.env` file configuration
-- **Pydantic Models**: Type-safe data models with validation
-- **Automatic Conversion**: Raw API responses converted to structured objects
-- **Build ID Detection**: Dynamic Next.js build ID extraction
-- **Endpoint Testing**: Automatic endpoint accessibility testing
-- **Fallback Mechanisms**: Graceful handling of unavailable endpoints
-- **Black & Ruff**: Code formatting and linting
-- **VS Code Support**: Debug configurations for CLI and examples
-- **Comprehensive Documentation**: README with examples and usage patterns
+
+- Unit test suite with mocked I/O, organized by component (`test_config.py`, `test_models.py`, and others).
+- `run_tests.py` test runner and `pytest.ini` with async support and coverage reporting.
+- Synchronous and asynchronous clients (`SyncClient` and `AsyncClient`).
+- OAuth2 authentication with `.env` support.
+- Pydantic models that convert raw API responses into structured objects.
+- Dynamic Next.js build id detection and endpoint-availability checks with fallbacks.
+- Black and Ruff for formatting and linting, and VS Code debug configurations.
 
 ### Changed
-- **Architecture Refactoring**: Follow SOLID, DRY principles
-- **Separation of Concerns**: Modularized code into logical components
-- **Dependency Injection**: Clean separation between authentication, HTTP, and data processing
-- **Interface Segregation**: Abstract base classes for better testability
-- **Backward Compatibility**: Maintained existing API while adding async support
-- **Error Handling**: Robust error handling and user-friendly messages
-- **Output Formats**: Both human-readable and JSON output options
+
+- Refactored the architecture into separate authentication, HTTP, and data-processing components.
+- Added abstract base classes for testability while keeping the existing API.
+- Human-readable and JSON output options.
 
 ### Fixed
-- **Import Organization**: All imports moved to top of files (PEP8 compliance)
-- **Circular Import Issues**: Resolved import dependencies
-- **Async Mock Warnings**: Fixed AsyncMock configuration in tests
-- **Event Loop Management**: Proper handling of async operations in sync wrapper
+
+- Moved all imports to the top of files (PEP 8) and resolved circular imports.
+- Fixed AsyncMock configuration in tests and async handling in the sync wrapper.
 
 ### Security
-- **OAuth2 Authentication**: Secure token-based authentication
-- **Credential Management**: Flexible credential handling
-- **Environment Variables**: Secure credential storage
+
+- Token-based OAuth2 authentication with credentials read from environment variables.
 
 ## [0.2.0] - 2025-10-10
 
 ### Added
-- **Login Functionality**: OAuth2 authentication implementation
-- **View Moments**: Retrieve user moments and activities
-- **View Notes**: Access user notes and annotations
-- **Documentation**: Comprehensive documentation and examples
-- **Testing**: Basic test structure
+
+- OAuth2 login.
+- Reading user moments and notes.
+- Documentation, examples, and a basic test structure.
 
 ### Changed
-- **API Client**: Improved client implementation
-- **Data Models**: Enhanced Pydantic models
-- **CLI Interface**: Basic command-line interface
+
+- Improved the API client, Pydantic models, and the command-line interface.
 
 ## [0.0.x] - 2018-10-26
 
 ### Added
-- **Initial Implementation**: Basic API client functionality
-- **Simple Authentication**: Basic credential handling
-- **Core Data Models**: Initial Pydantic models
-- **CLI Interface**: Basic command-line interface
 
----
-
-## Development Notes
-
-### Testing Strategy
-- All I/O operations are mocked (HTTP requests, file operations)
-- Tests cover both success and failure scenarios
-- Fast execution without network dependencies
-- Comprehensive coverage of all major components
-
-### Architecture Principles
-- **SOLID Principles**: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion
-- **DRY Principle**: Don't Repeat Yourself
-- **Separation of Concerns**: Clear boundaries between components
-- **PEP8 Guidelines**: Python code style compliance
-
-### Quality Assurance
-- **Type Safety**: Full type hints and Pydantic validation
-- **Code Formatting**: Black for consistent code style
-- **Linting**: Ruff for code quality checks
-- **Testing**: Comprehensive unit test suite
-- **Documentation**: Clear examples and usage patterns
+- Initial API client with basic authentication, core Pydantic models, and a command-line interface.
